@@ -2,6 +2,7 @@
   import { t, pick } from '../lib/i18n.js';
   import { displayName, categoryName, formatValue, vermerkText } from '../lib/filter.js';
   import CategoryIcon from '../../shared/CategoryIcon.svelte';
+  import Icon from '../../shared/Icon.svelte';
 
   // material: das geöffnete Material, props: alle Eigenschaften
   // blockiert: ein anderes Fenster (Meldeformular) liegt darüber, dann schließt Escape nur dieses
@@ -48,8 +49,19 @@
           {/if}
         </p>
       </div>
-      <button class="btn btn-ghost btn-icon" aria-label={t(lang, 'close')} title={t(lang, 'close')} onclick={onclose}>×</button>
+      <div class="kopf-tools">
+        <button class="btn btn-ghost btn-icon" aria-label={t(lang, 'detailCopyLink')} title={kopiert ? t(lang, 'detailLinkCopied') : t(lang, 'detailCopyLink')} onclick={kopiereLink}>
+          <Icon name={kopiert ? 'ui-check' : 'ui-share'} size={16} />
+        </button>
+        <button class="btn btn-ghost btn-icon" aria-label={t(lang, 'close')} title={t(lang, 'close')} onclick={onclose}>×</button>
+      </div>
     </div>
+    {#if manuell}
+      <p class="muted manuell">{t(lang, 'detailLinkManual')}
+        <input class="input" readonly value={teilLink} onfocus={(e) => e.currentTarget.select()} />
+      </p>
+    {/if}
+    <span class="sr-only" role="status" aria-live="polite">{kopiert ? t(lang, 'detailLinkCopied') : ''}</span>
 
     {#if pick(material.notiz, lang)}
       <p class="note"><strong>{t(lang, 'detailNote')}:</strong> {pick(material.notiz, lang)}</p>
@@ -94,15 +106,8 @@
     {/if}
 
     <div class="detail-actions">
-      <button class="btn btn-outline" onclick={kopiereLink}>{kopiert ? t(lang, 'detailLinkCopied') : t(lang, 'detailCopyLink')}</button>
       <button class="btn btn-outline" onclick={() => onreport(material)}>{t(lang, 'detailReport')}</button>
     </div>
-    {#if manuell}
-      <p class="muted manuell">{t(lang, 'detailLinkManual')}
-        <input class="input" readonly value={teilLink} onfocus={(e) => e.currentTarget.select()} />
-      </p>
-    {/if}
-    <span class="sr-only" role="status" aria-live="polite">{kopiert ? t(lang, 'detailLinkCopied') : ''}</span>
   </div>
 </div>
 
@@ -126,6 +131,7 @@
   .punkt.kaputt { background: var(--danger); }
   .small { font-size: .75rem; }
   .detail-actions { margin-top: 1.25rem; display: flex; flex-wrap: wrap; gap: .5rem; }
+  .kopf-tools { display: flex; gap: .25rem; flex-shrink: 0; }
   .manuell { margin-top: .75rem; }
   .manuell input { width: 100%; margin-top: .25rem; }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

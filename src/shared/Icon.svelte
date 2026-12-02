@@ -67,7 +67,9 @@
     'badge-datenpfleger': `<rect x="5" y="4.5" width="14" height="16.5" rx="2"/><path d="M9 4.5V3h6v1.5"/><path d="M8.75 13l2.5 2.5 4.25-5"/>`,
     'badge-botschafter': `<path d="M4 10v4h3l7 4.5v-13L7 10z"/><path d="M17.5 9.5a3.5 3.5 0 0 1 0 5"/><path d="M7 14l1 5h2.5l-1-4.5"/>`,
     'ui-medal': `<circle cx="12" cy="9" r="5"/><path d="M9 13.5 7.5 20.5 12 18l4.5 2.5-1.5-7"/>`,
-    'ui-chevron': `<path d="M9 5l7 7-7 7"/>`
+    'ui-share': `<circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="M8.2 10.8l7.6-4M8.2 13.2l7.6 4"/>`,
+    'ui-check': `<path d="M5 12.5l4.5 4.5L19 7.5"/>`,
+    'ui-chevron':`<path d="M9 5l7 7-7 7"/>`
   };
 
   let { name = 'circle', size = 16 } = $props();
