@@ -1,5 +1,5 @@
 import express from 'express';
-import { existsSync } from 'fs';
+import { existsSync, readFileSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { listKategorien, listEigenschaften, listMaterialien, getMaterial } from './lib/daten.js';
@@ -10,6 +10,7 @@ import { registerMeldungRoutes } from './lib/meldungen-routes.js';
 import { adminPfad } from './lib/pfade.js';
 import { pruefeAlleLinks } from './lib/linkpruefung.js';
 import { sicherheitsHeader, fehlerAntwort } from './lib/sicherheit.js';
+import { basisUrl, sprache, baueStartseite, baueMaterialSeite, markiereNoindex, baueSitemap, baueRobots } from './lib/seo.js';
 import { Begrenzung } from './lib/spam.js';
 import { ladeUnterstuetzung, ladePoweredBy, ladeHauptseite, oeffentlicheAngaben, verarbeiteWebhook, uebernehmeLokaleUnterstuetzer } from './lib/unterstuetzung.js';
 
@@ -40,7 +41,8 @@ if (PRODUCTION) {
     if (['/admin', '/admin/', '/admin.html'].includes(req.path)) return res.status(404).type('text/plain').send('Not found');
     next();
   });
-  app.use(express.static(join(__dirname, 'dist')));
+  // index: false, damit die Startseite unten mit Beschreibung und Vorschau-Angaben ausgeliefert wird
+  app.use(express.static(join(__dirname, 'dist'), { index: false }));
 }
 
 // --- Daten: Dateien im Git-Verzeichnis (siehe lib/speicher.js) ---
@@ -154,13 +156,40 @@ app.get(ADMIN_PFAD, (req, res, next) => {
 // Unbekannte Adressen unter /api sind ein Fehler, keine Seite
 app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
 
+// Suchmaschinen: robots.txt und Sitemap
+app.get('/robots.txt', (req, res) => {
+  res.type('text/plain').set('Cache-Control', 'public, max-age=3600').send(baueRobots(basisUrl(req)));
+});
+app.get('/sitemap.xml', (req, res) => {
+  res.type('application/xml').set('Cache-Control', 'public, max-age=3600').send(baueSitemap(basisUrl(req), listMaterialien(speicher)));
+});
+
+// Die gebaute index.html wird einmal gelesen; für jede Adresse werden Titel, Beschreibung und Vorschau-Angaben eingesetzt
+let indexHtml = null;
+const holeIndex = () => (indexHtml ??= readFileSync(join(__dirname, 'dist', 'index.html'), 'utf8'));
+
+// Eigene Adresse je Material (/material/12) zum Teilen; alte Links (/?m=12) bekommen dieselben Angaben
+function materialAusAnfrage(req) {
+  const treffer = /^\/material\/(\d{1,9})\/?$/.exec(req.path);
+  const id = treffer ? treffer[1] : (req.path === '/' && /^\d{1,9}$/.test(req.query.m ?? '') ? req.query.m : null);
+  return { id, istMaterialAdresse: !!treffer };
+}
+
 // Startseite für alle übrigen Adressen
 app.get('*', (req, res) => {
-  if (PRODUCTION) {
-    res.sendFile(join(__dirname, 'dist', 'index.html'));
-  } else {
-    res.json({ message: 'Use Vite dev server at http://localhost:5173' });
+  if (!PRODUCTION) return res.json({ message: 'Use Vite dev server at http://localhost:5173' });
+  const lang = sprache(req.query.lang);
+  const basis = basisUrl(req);
+  const { id, istMaterialAdresse } = materialAusAnfrage(req);
+  res.set('Cache-Control', 'no-cache');
+  if (id) {
+    const material = getMaterial(speicher, id);
+    if (material) return res.type('html').send(baueMaterialSeite(holeIndex(), { material, eigenschaften: listEigenschaften(speicher), basis, lang }));
+    // Unbekanntes oder nicht veröffentlichtes Material: die Seite lädt, zeigt aber nichts an und soll nicht gelistet werden
+    return res.status(istMaterialAdresse ? 404 : 200).type('html').send(markiereNoindex(holeIndex()));
   }
+  if (req.path === '/') return res.type('html').send(baueStartseite(holeIndex(), { basis, lang }));
+  res.type('html').send(holeIndex());
 });
 
 // Fehler als JSON, ohne Interna

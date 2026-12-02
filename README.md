@@ -1,4 +1,6 @@
-# Materialdatenbank
+# Materialdatenbank für Fahrradwagen Community
+
+**Live:** <https://materials.fawowa-tools.de> · **Daten (offen, CC BY 4.0):** <https://github.com/kamkalian/fawowa-material-daten>
 
 Öffentliche Material-Datenbank für den Fahrradwohnwagen-Bau: Besucher finden und vergleichen Baustoffe in einer
 filterbaren Tabelle, Besucher können Fehler melden und neue Materialien vorschlagen, und ein Admin-Bereich dient
@@ -44,3 +46,9 @@ docs/                      Plan und Beschreibung der Daten
 
 - Das Admin-Passwort steht nur als Hash in `.env` (`ADMIN_PASSWORD_HASH`), nie im Repo.
 - Meldungen von Besuchern erscheinen erst öffentlich, wenn sie im Admin-Bereich übernommen wurden.
+
+## Lizenz
+
+Der Quellcode steht unter der [MIT-Lizenz](LICENSE). Die Daten im Repository
+[fawowa-material-daten](https://github.com/kamkalian/fawowa-material-daten) stehen unter CC BY 4.0
+(Namensnennung: „Materialdatenbank Fahrradwagen Community, Kurm Industries“).

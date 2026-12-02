@@ -13,7 +13,7 @@
   }
 
   // Teilbare Adresse: nur dieses Material und die Sprache, ohne Suche und Filter der aktuellen Ansicht
-  let teilLink = $derived(`${location.origin}${location.pathname}?m=${material.id}&lang=${lang}`);
+  let teilLink = $derived(`${location.origin}/material/${material.id}?lang=${lang}`);
   let kopiert = $state(false);
   let manuell = $state(false); // Zwischenablage nicht verfügbar: Adresse zum Markieren anzeigen
   let timer;
