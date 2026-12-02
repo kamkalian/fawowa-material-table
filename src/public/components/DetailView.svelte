@@ -11,6 +11,24 @@
     if (e.key === 'Escape' && !blockiert) onclose();
   }
 
+  // Teilbare Adresse: nur dieses Material und die Sprache, ohne Suche und Filter der aktuellen Ansicht
+  let teilLink = $derived(`${location.origin}${location.pathname}?m=${material.id}&lang=${lang}`);
+  let kopiert = $state(false);
+  let manuell = $state(false); // Zwischenablage nicht verfügbar: Adresse zum Markieren anzeigen
+  let timer;
+
+  async function kopiereLink() {
+    try {
+      await navigator.clipboard.writeText(teilLink);
+      manuell = false;
+      kopiert = true;
+      clearTimeout(timer);
+      timer = setTimeout(() => (kopiert = false), 2500);
+    } catch {
+      manuell = true;
+    }
+  }
+
 </script>
 
 <svelte:window onkeydown={onKey} />
@@ -76,8 +94,15 @@
     {/if}
 
     <div class="detail-actions">
+      <button class="btn btn-outline" onclick={kopiereLink}>{kopiert ? t(lang, 'detailLinkCopied') : t(lang, 'detailCopyLink')}</button>
       <button class="btn btn-outline" onclick={() => onreport(material)}>{t(lang, 'detailReport')}</button>
     </div>
+    {#if manuell}
+      <p class="muted manuell">{t(lang, 'detailLinkManual')}
+        <input class="input" readonly value={teilLink} onfocus={(e) => e.currentTarget.select()} />
+      </p>
+    {/if}
+    <span class="sr-only" role="status" aria-live="polite">{kopiert ? t(lang, 'detailLinkCopied') : ''}</span>
   </div>
 </div>
 
@@ -100,6 +125,9 @@
   .punkt.unklar { background: var(--amber); }
   .punkt.kaputt { background: var(--danger); }
   .small { font-size: .75rem; }
-  .detail-actions { margin-top: 1.25rem; }
+  .detail-actions { margin-top: 1.25rem; display: flex; flex-wrap: wrap; gap: .5rem; }
+  .manuell { margin-top: .75rem; }
+  .manuell input { width: 100%; margin-top: .25rem; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .badge { margin-left: .375rem; vertical-align: middle; }
 </style>
